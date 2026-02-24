@@ -11,7 +11,6 @@
         background: var(--bg-color);
     }
 
-    /* Sidebar */
     .sidebar {
         background: var(--surface-color);
         border-right: 1px solid var(--border-color);
@@ -177,17 +176,11 @@
     .chat-item-name {
         font-weight: 600;
         font-size: 0.95rem;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
     }
 
     .chat-item-preview {
         font-size: 0.875rem;
         color: var(--text-secondary);
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
     }
 
     /* Main Chat */
@@ -256,6 +249,15 @@
     .icon-btn:hover {
         background: var(--primary-color);
         color: white;
+    }
+
+    .icon-btn.video-call {
+        background: linear-gradient(135deg, #10b981, #059669);
+        color: white;
+    }
+
+    .icon-btn.video-call:hover {
+        background: #059669;
     }
 
     .messages-area {
@@ -458,70 +460,6 @@
         cursor: not-allowed;
     }
 
-    /* Message Menu */
-    .message-menu {
-        position: relative;
-    }
-
-    .message-dropdown {
-        position: absolute;
-        bottom: 100%;
-        right: 0;
-        background: var(--surface-color);
-        border: 1px solid var(--border-color);
-        border-radius: 8px;
-        padding: 0.5rem;
-        display: none;
-        z-index: 10;
-    }
-
-    .message-dropdown.active {
-        display: block;
-        animation: fadeInUp 0.2s ease-out;
-    }
-
-    .message-dropdown button {
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-        width: 100%;
-        padding: 0.5rem 1rem;
-        border: none;
-        background: none;
-        color: var(--text-primary);
-        cursor: pointer;
-        border-radius: 6px;
-        font-size: 0.875rem;
-    }
-
-    .message-dropdown button:hover {
-        background: var(--bg-color);
-    }
-
-    .message-dropdown button.danger {
-        color: #ef4444;
-    }
-
-    /* Reactions */
-    .message-reactions {
-        display: flex;
-        gap: 0.25rem;
-        margin-top: 0.25rem;
-    }
-
-    .reaction {
-        font-size: 1rem;
-        cursor: pointer;
-        padding: 0.125rem 0.25rem;
-        border-radius: 12px;
-        background: var(--bg-color);
-        transition: all 0.2s;
-    }
-
-    .reaction:hover {
-        background: var(--border-color);
-    }
-
     /* Emoji Picker */
     .emoji-picker {
         position: absolute;
@@ -563,12 +501,215 @@
         transform: scale(1.2);
     }
 
-    /* Date Separator */
-    .date-separator {
-        text-align: center;
+    /* Video Call Modal */
+    .video-modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.9);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .video-modal.active {
+        display: flex;
+    }
+
+    .video-container {
+        position: relative;
+        width: 80%;
+        max-width: 800px;
+        background: #000;
+        border-radius: 20px;
+        overflow: hidden;
+    }
+
+    .video-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        padding: 10px;
+    }
+
+    .video-wrapper {
+        position: relative;
+        background: #1a1a1a;
+        border-radius: 12px;
+        overflow: hidden;
+        aspect-ratio: 16/9;
+    }
+
+    .video-wrapper video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .video-wrapper.local {
+        width: 150px;
+        position: absolute;
+        bottom: 20px;
+        right: 20px;
+        border: 3px solid var(--primary-color);
+    }
+
+    .video-controls {
+        display: flex;
+        justify-content: center;
+        gap: 1rem;
         padding: 1rem;
-        color: var(--text-secondary);
-        font-size: 0.875rem;
+        background: rgba(0, 0, 0, 0.5);
+    }
+
+    .video-control-btn {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        border: none;
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+        transition: all 0.3s;
+    }
+
+    .video-control-btn:hover {
+        background: rgba(255, 255, 255, 0.3);
+    }
+
+    .video-control-btn.end-call {
+        background: #ef4444;
+    }
+
+    .video-control-btn.end-call:hover {
+        background: #dc2626;
+    }
+
+    .video-control-btn.muted {
+        background: #ef4444;
+    }
+
+    /* Filter Panel */
+    .filter-panel {
+        position: absolute;
+        bottom: 70px;
+        right: 1rem;
+        background: var(--surface-color);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 1rem;
+        display: none;
+        z-index: 100;
+    }
+
+    .filter-panel.active {
+        display: block;
+        animation: fadeInUp 0.3s ease-out;
+    }
+
+    .filter-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.5rem;
+    }
+
+    .filter-btn {
+        width: 60px;
+        height: 60px;
+        border-radius: 8px;
+        border: 2px solid var(--border-color);
+        cursor: pointer;
+        overflow: hidden;
+        transition: all 0.3s;
+    }
+
+    .filter-btn:hover, .filter-btn.active {
+        border-color: var(--primary-color);
+        transform: scale(1.05);
+    }
+
+    .filter-preview {
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+    }
+
+    /* Filter effects */
+    .filter-normal { filter: none; }
+    .filter-grayscale { filter: grayscale(100%); }
+    .filter-sepia { filter: sepia(100%); }
+    .filter-blur { filter: blur(3px); }
+    .filter brightness { filter: brightness(150%); }
+    .filter-contrast { filter: contrast(200%); }
+    .filter-hue-rotate { filter: hue-rotate(90deg); }
+    .filter-invert { filter: invert(100%); }
+    .filter-saturate { filter: saturate(200%); }
+
+    /* Incoming call modal */
+    .incoming-call-modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.8);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .incoming-call-modal.active {
+        display: flex;
+    }
+
+    .incoming-call-content {
+        background: var(--surface-color);
+        padding: 2rem;
+        border-radius: 20px;
+        text-align: center;
+        animation: pulse 2s infinite;
+    }
+
+    .incoming-call-content h2 {
+        margin-bottom: 1rem;
+    }
+
+    .call-buttons {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        margin-top: 1.5rem;
+    }
+
+    .call-btn {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        border: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        transition: all 0.3s;
+    }
+
+    .call-btn.accept {
+        background: #10b981;
+        color: white;
+    }
+
+    .call-btn.decline {
+        background: #ef4444;
+        color: white;
     }
 
     @media (max-width: 768px) {
@@ -670,6 +811,9 @@
                 </div>
             </div>
             <div class="chat-header-actions">
+                <button class="icon-btn video-call" id="start-video-call" title="Video call">
+                    <i class="fas fa-video"></i>
+                </button>
                 <button class="icon-btn" title="Search messages">
                     <i class="fas fa-search"></i>
                 </button>
@@ -728,6 +872,39 @@
         </div>
 
         <div class="message-input-area">
+            <!-- Filter Panel -->
+            <div class="filter-panel" id="filter-panel">
+                <div class="filter-grid">
+                    <button class="filter-btn active" data-filter="normal">
+                        <div class="filter-preview filter-normal"></div>
+                    </button>
+                    <button class="filter-btn" data-filter="grayscale">
+                        <div class="filter-preview filter-grayscale"></div>
+                    </button>
+                    <button class="filter-btn" data-filter="sepia">
+                        <div class="filter-preview filter-sepia"></div>
+                    </button>
+                    <button class="filter-btn" data-filter="blur">
+                        <div class="filter-preview filter-blur"></div>
+                    </button>
+                    <button class="filter-btn" data-filter="brightness">
+                        <div class="filter-preview filter-brightness"></div>
+                    </button>
+                    <button class="filter-btn" data-filter="contrast">
+                        <div class="filter-preview filter-contrast"></div>
+                    </button>
+                    <button class="filter-btn" data-filter="hue-rotate">
+                        <div class="filter-preview filter-hue-rotate"></div>
+                    </button>
+                    <button class="filter-btn" data-filter="invert">
+                        <div class="filter-preview filter-invert"></div>
+                    </button>
+                    <button class="filter-btn" data-filter="saturate">
+                        <div class="filter-preview filter-saturate"></div>
+                    </button>
+                </div>
+            </div>
+
             <div class="emoji-picker" id="emoji-picker">
                 <div class="emoji-grid">
                     <button class="emoji-btn" onclick="addEmoji('👍')">👍</button>
@@ -753,6 +930,9 @@
                     <button class="input-action-btn" id="emoji-btn" title="Add emoji">
                         <i class="far fa-smile"></i>
                     </button>
+                    <button class="input-action-btn" id="filter-btn" title="Video filters">
+                        <i class="fas fa-camera"></i>
+                    </button>
                     <button class="input-action-btn" title="Attach file">
                         <i class="fas fa-paperclip"></i>
                     </button>
@@ -766,12 +946,63 @@
     </main>
 </div>
 
+<!-- Video Call Modal -->
+<div class="video-modal" id="video-modal">
+    <div class="video-container">
+        <div class="video-grid">
+            <div class="video-wrapper remote" id="remote-video-wrapper">
+                <video id="remote-video" autoplay playsinline></video>
+            </div>
+            <div class="video-wrapper local" id="local-video-wrapper">
+                <video id="local-video" autoplay playsinline muted></video>
+            </div>
+        </div>
+        <div class="video-controls">
+            <button class="video-control-btn" id="toggle-mute" title="Mute">
+                <i class="fas fa-microphone"></i>
+            </button>
+            <button class="video-control-btn" id="toggle-camera" title="Camera">
+                <i class="fas fa-video"></i>
+            </button>
+            <button class="video-control-btn end-call" id="end-call" title="End call">
+                <i class="fas fa-phone-slash"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Incoming Call Modal -->
+<div class="incoming-call-modal" id="incoming-call-modal">
+    <div class="incoming-call-content">
+        <h2>Incoming Video Call</h2>
+        <p>{{ other_user.username }} is calling you...</p>
+        <div class="call-buttons">
+            <button class="call-btn accept" id="accept-call">
+                <i class="fas fa-phone"></i>
+            </button>
+            <button class="call-btn decline" id="decline-call">
+                <i class="fas fa-phone-slash"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- PeerJS -->
+<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+
 <script>
     // Socket.IO connection
     const socket = io();
     const currentUserId = {{ current_user.id }};
     const receiverId = {{ other_user.id }};
-    
+    let peer = null;
+    let localStream = null;
+    let remoteStream = null;
+    let currentCall = null;
+    let isMuted = false;
+    let isCameraOff = false;
+    let currentFilter = 'normal';
+
     // Join chat room
     socket.emit('join', { room: 'user_' + receiverId });
 
@@ -782,11 +1013,7 @@
 
     messageInput.addEventListener('input', function() {
         btnSend.disabled = !this.value.trim();
-        
-        // Send typing indicator
         socket.emit('typing', { receiver_id: receiverId });
-        
-        // Stop typing after 2 seconds of inactivity
         clearTimeout(window.typingTimeout);
         window.typingTimeout = setTimeout(() => {
             socket.emit('stop_typing', { receiver_id: receiverId });
@@ -821,15 +1048,11 @@
     socket.on('new_message', function(msgData) {
         if (msgData.sender_id === receiverId) {
             appendMessage(msgData);
-            // Mark as read
             socket.emit('message_read', { message_id: msgData.id });
         }
     });
 
-    // Message sent confirmation
-    socket.on('message_sent', function(msgData) {
-        // Update message status
-    });
+    socket.on('message_sent', function(msgData) {});
 
     // Typing indicator
     socket.on('user_typing', function(data) {
@@ -846,7 +1069,6 @@
         }
     });
 
-    // User status
     socket.on('user_status', function(data) {
         if (data.user_id === receiverId) {
             const statusElement = document.getElementById('typing-status');
@@ -858,7 +1080,239 @@
         }
     });
 
-    // Append message to chat
+    // Video Call Signaling
+    socket.on('call-request', async function(data) {
+        if (data.from === receiverId) {
+            document.getElementById('incoming-call-modal').classList.add('active');
+        }
+    });
+
+    socket.on('call-accepted', function(data) {
+        if (data.from === receiverId) {
+            connectToPeer(data.peerId);
+        }
+    });
+
+    socket.on('call-declined', function(data) {
+        if (data.from === receiverId) {
+            alert('Call was declined');
+            endVideoCall();
+        }
+    });
+
+    socket.on('ice-candidate', function(data) {
+        if (currentCall && data.from === receiverId) {
+            currentCall.peerConnection.addIceCandidate(new RTCIceCandidate(data.candidate));
+        }
+    });
+
+    // Start Video Call
+    document.getElementById('start-video-call').addEventListener('click', async function() {
+        // Initialize PeerJS
+        peer = new Peer(null, {
+            debug: 2
+        });
+
+        peer.on('open', function(id) {
+            console.log('My peer ID is: ' + id);
+            // Request call
+            socket.emit('call-request', {
+                to: receiverId,
+                peerId: id
+            });
+            startVideoCall(id);
+        });
+
+        peer.on('call', function(call) {
+            navigator.mediaDevices.getUserMedia({ video: true, audio: true })
+                .then(function(stream) {
+                    localStream = stream;
+                    document.getElementById('local-video').srcObject = stream;
+                    call.answer(stream);
+                    currentCall = call;
+                    
+                    call.on('stream', function(remoteStream) {
+                        document.getElementById('remote-video').srcObject = remoteStream;
+                    });
+                });
+        });
+    });
+
+    async function startVideoCall(myPeerId) {
+        try {
+            localStream = await navigator.mediaDevices.getUserMedia({ 
+                video: true, 
+                audio: true 
+            });
+            
+            document.getElementById('local-video').srcObject = localStream;
+            applyFilter(localVideo, currentFilter);
+            document.getElementById('video-modal').classList.add('active');
+        } catch (err) {
+            console.error('Error accessing media devices:', err);
+            alert('Could not access camera/microphone');
+        }
+    }
+
+    function connectToPeer(remotePeerId) {
+        const call = peer.call(remotePeerId, localStream);
+        
+        call.on('stream', function(remoteStream) {
+            document.getElementById('remote-video').srcObject = remoteStream;
+        });
+
+        currentCall = call;
+        document.getElementById('video-modal').classList.add('active');
+    }
+
+    // Accept Call
+    document.getElementById('accept-call').addEventListener('click', function() {
+        document.getElementById('incoming-call-modal').classList.remove('active');
+        
+        peer = new Peer(null, { debug: 2 });
+        
+        peer.on('open', function(id) {
+            socket.emit('call-accepted', {
+                to: receiverId,
+                peerId: id
+            });
+        });
+
+        peer.on('call', function(call) {
+            navigator.mediaDevices.getUserMedia({ video: true, audio: true })
+                .then(function(stream) {
+                    localStream = stream;
+                    document.getElementById('local-video').srcObject = stream;
+                    call.answer(stream);
+                    currentCall = call;
+                    
+                    call.on('stream', function(remoteStream) {
+                        document.getElementById('remote-video').srcObject = remoteStream;
+                    });
+                });
+        });
+    });
+
+    // Decline Call
+    document.getElementById('decline-call').addEventListener('click', function() {
+        document.getElementById('incoming-call-modal').classList.remove('active');
+        socket.emit('call-declined', { to: receiverId });
+    });
+
+    // End Call
+    document.getElementById('end-call').addEventListener('click', endVideoCall);
+
+    function endVideoCall() {
+        if (localStream) {
+            localStream.getTracks().forEach(track => track.stop());
+            localStream = null;
+        }
+        
+        if (currentCall) {
+            currentCall.close();
+            currentCall = null;
+        }
+        
+        if (peer) {
+            peer.destroy();
+            peer = null;
+        }
+        
+        document.getElementById('video-modal').classList.remove('active');
+        document.getElementById('local-video').srcObject = null;
+        document.getElementById('remote-video').srcObject = null;
+    }
+
+    // Toggle Mute
+    document.getElementById('toggle-mute').addEventListener('click', function() {
+        if (localStream) {
+            const audioTrack = localStream.getAudioTracks()[0];
+            if (audioTrack) {
+                audioTrack.enabled = !audioTrack.enabled;
+                isMuted = !audioTrack.enabled;
+                this.classList.toggle('muted', isMuted);
+                this.innerHTML = isMuted ? '<i class="fas fa-microphone-slash"></i>' : '<i class="fas fa-microphone"></i>';
+            }
+        }
+    });
+
+    // Toggle Camera
+    document.getElementById('toggle-camera').addEventListener('click', function() {
+        if (localStream) {
+            const videoTrack = localStream.getVideoTracks()[0];
+            if (videoTrack) {
+                videoTrack.enabled = !videoTrack.enabled;
+                isCameraOff = !videoTrack.enabled;
+                this.innerHTML = isCameraOff ? '<i class="fas fa-video-slash"></i>' : '<i class="fas fa-video"></i>';
+            }
+        }
+    });
+
+    // Video Filters
+    function applyFilter(videoElement, filter) {
+        videoElement.style.filter = getFilterCSS(filter);
+        currentFilter = filter;
+    }
+
+    function getFilterCSS(filter) {
+        const filters = {
+            'normal': 'none',
+            'grayscale': 'grayscale(100%)',
+            'sepia': 'sepia(100%)',
+            'blur': 'blur(3px)',
+            'brightness': 'brightness(150%)',
+            'contrast': 'contrast(200%)',
+            'hue-rotate': 'hue-rotate(90deg)',
+            'invert': 'invert(100%)',
+            'saturate': 'saturate(200%)'
+        };
+        return filters[filter] || 'none';
+    }
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            const filter = this.dataset.filter;
+            applyFilter(document.getElementById('local-video'), filter);
+        });
+    });
+
+    // Filter button
+    const filterBtn = document.getElementById('filter-btn');
+    const filterPanel = document.getElementById('filter-panel');
+    
+    filterBtn.addEventListener('click', () => {
+        filterPanel.classList.toggle('active');
+        emojiPicker.classList.remove('active');
+    });
+
+    // Emoji picker
+    const emojiBtn = document.getElementById('emoji-btn');
+    const emojiPicker = document.getElementById('emoji-picker');
+
+    emojiBtn.addEventListener('click', () => {
+        emojiPicker.classList.toggle('active');
+        filterPanel.classList.remove('active');
+    });
+
+    function addEmoji(emoji) {
+        messageInput.value += emoji;
+        messageInput.focus();
+        emojiPicker.classList.remove('active');
+        btnSend.disabled = !messageInput.value.trim();
+    }
+
+    document.addEventListener('click', (e) => {
+        if (!emojiBtn.contains(e.target) && !emojiPicker.contains(e.target)) {
+            emojiPicker.classList.remove('active');
+        }
+        if (!filterBtn.contains(e.target) && !filterPanel.contains(e.target)) {
+            filterPanel.classList.remove('active');
+        }
+    });
+
+    // Append message
     function appendMessage(data) {
         const isSent = data.sender_id === currentUserId;
         const messageDiv = document.createElement('div');
@@ -882,30 +1336,7 @@
         messagesArea.scrollTop = messagesArea.scrollHeight;
     }
 
-    // Scroll to bottom
     messagesArea.scrollTop = messagesArea.scrollHeight;
-
-    // Emoji picker
-    const emojiBtn = document.getElementById('emoji-btn');
-    const emojiPicker = document.getElementById('emoji-picker');
-
-    emojiBtn.addEventListener('click', () => {
-        emojiPicker.classList.toggle('active');
-    });
-
-    function addEmoji(emoji) {
-        messageInput.value += emoji;
-        messageInput.focus();
-        emojiPicker.classList.remove('active');
-        btnSend.disabled = !messageInput.value.trim();
-    }
-
-    // Close emoji picker on outside click
-    document.addEventListener('click', (e) => {
-        if (!emojiBtn.contains(e.target) && !emojiPicker.contains(e.target)) {
-            emojiPicker.classList.remove('active');
-        }
-    });
 
     // Tab switching
     const tabBtns = document.querySelectorAll('.tab-btn');

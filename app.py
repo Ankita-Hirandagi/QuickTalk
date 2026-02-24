@@ -588,6 +588,38 @@ def handle_reaction(data):
         room = f"user_{message.receiver_id}"
         emit('reaction_added', {'message_id': message_id, 'reaction': reaction}, room=room)
 
+# Video Call Socket Events
+@socketio.on('call-request')
+def handle_call_request(data):
+    receiver_id = data.get('to')
+    peer_id = data.get('peerId')
+    if receiver_id:
+        room = f"user_{receiver_id}"
+        emit('call-request', {'from': current_user.id, 'peerId': peer_id}, room=room)
+
+@socketio.on('call-accepted')
+def handle_call_accepted(data):
+    receiver_id = data.get('to')
+    peer_id = data.get('peerId')
+    if receiver_id:
+        room = f"user_{receiver_id}"
+        emit('call-accepted', {'from': current_user.id, 'peerId': peer_id}, room=room)
+
+@socketio.on('call-declined')
+def handle_call_declined(data):
+    receiver_id = data.get('to')
+    if receiver_id:
+        room = f"user_{receiver_id}"
+        emit('call-declined', {'from': current_user.id}, room=room)
+
+@socketio.on('ice-candidate')
+def handle_ice_candidate(data):
+    receiver_id = data.get('to')
+    candidate = data.get('candidate')
+    if receiver_id:
+        room = f"user_{receiver_id}"
+        emit('ice-candidate', {'from': current_user.id, 'candidate': candidate}, room=room)
+
 # ==================== ERROR HANDLERS ====================
 
 @app.errorhandler(404)
