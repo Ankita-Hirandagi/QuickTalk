@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+
+{% block title %}Search Messages - QuickTalk{% endblock %}
+
+{% block extra_css %}
+<style>
+    .search-page {
+        max-width: 800px;
+        margin: 2rem auto;
+        padding: 2rem;
+    }
+
+    .search-header {
+        margin-bottom: 2rem;
+        animation: fadeInUp 0.5s ease-out;
+    }
+
+    .search-title {
+        font-size: 2rem;
+        margin-bottom: 1rem;
+    }
+
+    .search-form {
+        display: flex;
+        gap: 1rem;
+    }
+
+    .search-input-wrapper {
+        flex: 1;
+        position: relative;
+    }
+
+    .search-input-wrapper i {
+        position: absolute;
+        left: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--text-secondary);
+    }
+
+    .search-input {
+        width: 100%;
+        padding: 1rem 1rem 1rem 3rem;
+        border: 2px solid var(--border-color);
+        border-radius: 12px;
+        font-size: 1rem;
+        background: var(--surface-color);
+        color: var(--text-primary);
+        transition: all 0.3s;
+    }
+
+    .search-input:focus {
+        outline: none;
+        border-color: var(--primary-color);
+    }
+
+    .btn-search {
+        padding: 1rem 2rem;
+        border-radius: 12px;
+        border: none;
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        color: white;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+    .btn-search:hover {
+        transform: translateY(-2px);
+    }
+
+    .search-results {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .result-item {
+        display: flex;
+        gap: 1rem;
+        padding: 1rem;
+        background: var(--surface-color);
+        border-radius: 12px;
+        border: 1px solid var(--border-color);
+        transition: all 0.3s;
+        animation: fadeInUp 0.5s ease-out;
+        text-decoration: none;
+        color: var(--text-primary);
+    }
+
+    .result-item:hover {
+        border-color: var(--primary-color);
+    }
+
+    .result-avatar {
+        width: 45px;
+        height: 45px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 600;
+        flex-shrink: 0;
+    }
+
+    .result-content {
+        flex: 1;
+    }
+
+    .result-header {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 0.5rem;
+    }
+
+    .result-name {
+        font-weight: 600;
+    }
+
+    .result-time {
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+    }
+
+    .result-message {
+        color: var(--text-secondary);
+        line-height: 1.5;
+    }
+
+    .result-message mark {
+        background: rgba(99, 102, 241, 0.3);
+        color: var(--text-primary);
+        padding: 0 2px;
+        border-radius: 2px;
+    }
+
+    .no-results {
+        text-align: center;
+        padding: 3rem;
+        color: var(--text-secondary);
+    }
+
+    .no-results i {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="search-page">
+    <div class="search-header">
+        <h1 class="search-title">Search Messages</h1>
+        <form class="search-form" action="{{ url_for('search_messages') }}" method="GET">
+            <div class="search-input-wrapper">
+                <i class="fas fa-search"></i>
+                <input type="text" name="q" class="search-input" placeholder="Search in your messages..." value="{{ query }}">
+            </div>
+            <button type="submit" class="btn-search">
+                <i class="fas fa-search"></i>
+                Search
+            </button>
+        </form>
+    </div>
+
+    <div class="search-results">
+        {% if messages %}
+            {% for message in messages %}
+                {% set other_user_id = message.receiver_id if message.sender_id == current_user.id else message.sender_id %}
+                <a href="{{ url_for('chat', user_id=other_user_id) }}" class="result-item">
+                    <div class="result-avatar">
+                        {{ message.sender.username[0]|upper if message.sender_id == current_user.id else message.receiver.username[0]|upper }}
+                    </div>
+                    <div class="result-content">
+                        <div class="result-header">
+                            <span class="result-name">
+                                {% if message.sender_id == current_user.id %}
+                                    You → {{ message.receiver.username }}
+                                {% else %}
+                                    {{ message.sender.username }} → You
+                                {% endif %}
+                            </span>
+                            <span class="result-time">{{ message.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+                        </div>
+                        <p class="result-message">
+                            {% if query %}
+                                {{ message.content|replace(query, '<mark>' ~ query ~ '</mark>')|safe }}
+                            {% else %}
+                                {{ message.content }}
+                            {% endif %}
+                        </p>
+                    </div>
+                </a>
+            {% endfor %}
+        {% elif query %}
+            <div class="no-results">
+                <i class="fas fa-comment-slash"></i>
+                <p>No messages found for "{{ query }}"</p>
+            </div>
+        {% else %}
+            <div class="no-results">
+                <i class="fas fa-search"></i>
+                <p>Enter a search term to find messages</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

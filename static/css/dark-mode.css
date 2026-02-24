@@ -1,0 +1,284 @@
+/* ==================== Dark Mode ==================== */
+
+body.dark-mode {
+    --bg-color: #0f172a;
+    --surface-color: #1e293b;
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --border-color: #334155;
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.3);
+    --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.3);
+    --shadow-xl: 0 25px 50px rgba(0, 0, 0, 0.3);
+}
+
+/* Dark Mode Navbar */
+body.dark-mode .navbar {
+    background: rgba(15, 23, 42, 0.9);
+    border-bottom-color: var(--border-color);
+}
+
+body.dark-mode .nav-search .search-input {
+    background: var(--surface-color);
+    border-color: var(--border-color);
+    color: var(--text-primary);
+}
+
+body.dark-mode .nav-link:hover {
+    background: var(--surface-color);
+}
+
+body.dark-mode .theme-toggle {
+    background: var(--surface-color);
+}
+
+/* Dark Mode Cards */
+body.dark-mode .auth-card,
+body.dark-mode .profile-card,
+body.dark-mode .feature-card,
+body.dark-mode .chat-preview {
+    background: var(--surface-color);
+    border-color: var(--border-color);
+    box-shadow: var(--shadow-xl);
+}
+
+body.dark-mode .chat-item:hover,
+body.dark-mode .group-item:hover,
+body.dark-mode .user-list-item:hover {
+    background: var(--bg-color);
+}
+
+/* Dark Mode Inputs */
+body.dark-mode .form-input,
+body.dark-mode input[type="text"],
+body.dark-mode input[type="email"],
+body.dark-mode input[type="password"],
+body.dark-mode textarea {
+    background: var(--bg-color);
+    border-color: var(--border-color);
+    color: var(--text-primary);
+}
+
+body.dark-mode .form-input:focus,
+body.dark-mode input:focus,
+body.dark-mode textarea:focus {
+    border-color: var(--primary-color);
+}
+
+/* Dark Mode Buttons */
+body.dark-mode .icon-btn {
+    background: var(--bg-color);
+    color: var(--text-primary);
+}
+
+body.dark-mode .btn-social {
+    background: var(--bg-color);
+    border-color: var(--border-color);
+    color: var(--text-primary);
+}
+
+/* Dark Mode Chat */
+body.dark-mode .dashboard {
+    background: var(--bg-color);
+}
+
+body.dark-mode .sidebar {
+    background: var(--surface-color);
+    border-right-color: var(--border-color);
+}
+
+body.dark-mode .main-chat {
+    background: var(--bg-color);
+}
+
+body.dark-mode .chat-header {
+    background: var(--surface-color);
+    border-bottom-color: var(--border-color);
+}
+
+body.dark-mode .message-input-area {
+    background: var(--surface-color);
+    border-top-color: var(--border-color);
+}
+
+body.dark-mode .message-input-container {
+    background: var(--bg-color);
+    border-color: var(--border-color);
+}
+
+body.dark-mode .message-bubble {
+    background: var(--surface-color);
+    border-color: var(--border-color);
+    color: var(--text-primary);
+}
+
+body.dark-mode .messages-area {
+    background: var(--bg-color);
+}
+
+body.dark-mode .typing-indicator {
+    background: var(--surface-color);
+    border-color: var(--border-color);
+}
+
+/* Dark Mode Emoji Picker */
+body.dark-mode .emoji-picker {
+    background: var(--surface-color);
+    border-color: var(--border-color);
+}
+
+/* Dark Mode Modals */
+body.dark-mode .modal {
+    background: var(--surface-color);
+    border-color: var(--border-color);
+}
+
+body.dark-mode .modal-search input {
+    background: var(--bg-color);
+    border-color: var(--border-color);
+    color: var(--text-primary);
+}
+
+/* Dark Mode Tables */
+body.dark-mode table {
+    border-color: var(--border-color);
+}
+
+body.dark-mode th,
+body.dark-mode td {
+    border-color: var(--border-color);
+    color: var(--text-primary);
+}
+
+body.dark-mode tr:hover {
+    background: var(--bg-color);
+}
+
+/* Dark Mode Footer */
+body.dark-mode .footer {
+    background: var(--surface-color);
+    border-top-color: var(--border-color);
+}
+
+/* Dark Mode Scrollbar */
+body.dark-mode ::-webkit-scrollbar-track {
+    background: var(--bg-color);
+}
+
+body.dark-mode ::-webkit-scrollbar-thumb {
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+}
+
+body.dark-mode ::-webkit-scrollbar-thumb:hover {
+    background: var(--primary-color);
+}
+
+/* Dark Mode Animations adjustments */
+body.dark-mode .status-indicator {
+    border-color: var(--surface-color);
+}
+
+body.dark-mode .chat-item.active,
+body.dark-mode .group-item.active {
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(139, 92, 246, 0.2));
+}
+
+/* Dark Mode Welcome Screen */
+body.dark-mode .welcome-screen h2 {
+    color: var(--text-primary);
+}
+
+body.dark-mode .welcome-screen p {
+    color: var(--text-secondary);
+}
+
+/* Dark Mode Sections */
+body.dark-mode .features-section {
+    background: var(--bg-color);
+}
+
+body.dark-mode .section-header h2 {
+    color: var(--text-primary);
+}
+
+body.dark-mode .section-header p {
+    color: var(--text-secondary);
+}
+
+/* Dark Mode Stats */
+body.dark-mode .stat-item {
+    color: white;
+}
+
+/* Dark Mode Empty State */
+body.dark-mode .empty-state i,
+body.dark-mode .no-results i {
+    color: var(--text-secondary);
+}
+
+body.dark-mode .empty-state p,
+body.dark-mode .no-results p {
+    color: var(--text-secondary);
+}
+
+/* Dark Mode Form Sections */
+body.dark-mode .form-section h3 {
+    border-bottom-color: var(--border-color);
+}
+
+body.dark-mode .settings-item {
+    background: var(--bg-color);
+}
+
+body.dark-mode .settings-item:hover {
+    background: var(--border-color);
+}
+
+body.dark-mode .danger-zone {
+    border-color: var(--danger-color);
+}
+
+body.dark-mode .file-name {
+    color: var(--text-secondary);
+}
+
+body.dark-mode .small {
+    color: var(--text-secondary);
+}
+
+/* Dark Mode Search */
+body.dark-mode .search-results .result-item {
+    background: var(--surface-color);
+    border-color: var(--border-color);
+}
+
+body.dark-mode .search-input {
+    background: var(--surface-color);
+    border-color: var(--border-color);
+    color: var(--text-primary);
+}
+
+/* ==================== Toggle Animation ==================== */
+
+.theme-toggle i {
+    transition: transform 0.3s ease, color 0.3s ease;
+}
+
+body.dark-mode .theme-toggle i::before {
+    content: '\f185';
+}
+
+.theme-toggle:hover i {
+    transform: rotate(15deg);
+}
+
+/* Smooth transition for all elements */
+body,
+body *,
+body *::before,
+body *::after {
+    transition: background-color 0.3s ease, 
+                color 0.3s ease, 
+                border-color 0.3s ease,
+                box-shadow 0.3s ease;
+}
