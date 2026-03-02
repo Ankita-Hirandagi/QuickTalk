@@ -1,0 +1,481 @@
+<!-- Snapchat-like Camera Features for QuickTalk -->
+
+<!-- Camera Panel -->
+<div class="camera-panel" id="camera-panel">
+    <div class="camera-preview selfie-mode" id="camera-preview">
+        <video id="camera-video" autoplay playsinline></video>
+        <canvas id="camera-canvas" class="camera-canvas"></canvas>
+        <div class="timer-display" id="timer-display">3</div>
+    </div>
+    
+    <div class="camera-actions">
+        <button class="camera-btn gallery-btn" title="Gallery">
+            <i class="fas fa-image"></i>
+            <input type="file" accept="image/*" id="gallery-input">
+        </button>
+        <button class="camera-btn capture" id="capture-btn" title="Capture">
+            <i class="fas fa-camera"></i>
+        </button>
+        <button class="camera-btn record" id="record-btn" title="Record Video">
+            <i class="fas fa-video"></i>
+        </button>
+        <button class="camera-btn" id="flip-camera-btn" title="Flip Camera">
+            <i class="fas fa-sync-alt"></i>
+        </button>
+    </div>
+    
+    <div class="filter-scroll" id="filter-scroll">
+        <div class="filter-thumb active" data-filter="normal">
+            <video id="filter-preview-normal" autoplay playsinline muted></video>
+            <span>Normal</span>
+        </div>
+        <div class="filter-thumb" data-filter="vintage">
+            <video id="filter-preview-vintage" autoplay playsinline muted style="filter: sepia(50%) contrast(120%)"></video>
+            <span>Vintage</span>
+        </div>
+        <div class="filter-thumb" data-filter="cool">
+            <video id="filter-preview-cool" autoplay playsinline muted style="filter: saturate(150%) hue-rotate(180deg)"></video>
+            <span>Cool</span>
+        </div>
+        <div class="filter-thumb" data-filter="warm">
+            <video id="filter-preview-warm" autoplay playsinline muted style="filter: sepia(30%) saturate(140%)"></video>
+            <span>Warm</span>
+        </div>
+        <div class="filter-thumb" data-filter="dramatic">
+            <video id="filter-preview-dramatic" autoplay playsinline muted style="filter: contrast(150%) brightness(90%)"></video>
+            <span>Dramatic</span>
+        </div>
+        <div class="filter-thumb" data-filter="romantic">
+            <video id="filter-preview-romantic" autoplay playsinline muted style="filter: saturate(120%) brightness(105%)"></video>
+            <span>Romantic</span>
+        </div>
+        <div class="filter-thumb" data-filter="fade">
+            <video id="filter-preview-fade" autoplay playsinline muted style="filter: contrast(90%) saturate(80%)"></video>
+            <span>Fade</span>
+        </div>
+        <div class="filter-thumb" data-filter="noir">
+            <video id="filter-preview-noir" autoplay playsinline muted style="filter: grayscale(100%) contrast(150%)"></video>
+            <span>Noir</span>
+        </div>
+        <div class="filter-thumb" data-filter="vivid">
+            <video id="filter-preview-vivid" autoplay playsinline muted style="filter: saturate(200%) contrast(110%)"></video>
+            <span>Vivid</span>
+        </div>
+        <div class="filter-thumb" data-filter="dream">
+            <video id="filter-preview-dream" autoplay playsinline muted style="filter: blur(1px) saturate(150%)"></video>
+            <span>Dream</span>
+        </div>
+        <div class="filter-thumb" data-filter="sunset">
+            <video id="filter-preview-sunset" autoplay playsinline muted style="filter: saturate(130%) hue-rotate(-30deg)"></video>
+            <span>Sunset</span>
+        </div>
+        <div class="filter-thumb" data-filter="neon">
+            <video id="filter-preview-neon" autoplay playsinline muted style="filter: saturate(200%) hue-rotate(270deg)"></video>
+            <span>Neon</span>
+        </div>
+    </div>
+</div>
+
+<!-- Stickers Panel -->
+<div class="stickers-panel" id="stickers-panel">
+    <div class="stickers-category">
+        <h4>Face</h4>
+        <div class="stickers-grid">
+            <div class="sticker-item" data-sticker="😎">😎</div>
+            <div class="sticker-item" data-sticker="🤩">🤩</div>
+            <div class="sticker-item" data-sticker="🥳">🥳</div>
+            <div class="sticker-item" data-sticker="😍">😍</div>
+            <div class="sticker-item" data-sticker="🤔">🤔</div>
+            <div class="sticker-item" data-sticker="😴">😴</div>
+            <div class="sticker-item" data-sticker="🤯">🤯</div>
+            <div class="sticker-item" data-sticker="🥶">🥶</div>
+        </div>
+    </div>
+    <div class="stickers-category">
+        <h4>Objects</h4>
+        <div class="stickers-grid">
+            <div class="sticker-item" data-sticker="🔥">🔥</div>
+            <div class="sticker-item" data-sticker="❤️">❤️</div>
+            <div class="sticker-item" data-sticker="✨">✨</div>
+            <div class="sticker-item" data-sticker="💯">💯</div>
+            <div class="sticker-item" data-sticker="🎉">🎉</div>
+            <div class="sticker-item" data-sticker="🌈">🌈</div>
+            <div class="sticker-item" data-sticker="⭐">⭐</div>
+            <div class="sticker-item" data-sticker="💎">💎</div>
+        </div>
+    </div>
+    <div class="stickers-category">
+        <h4>Effects</h4>
+        <div class="stickers-grid">
+            <div class="sticker-item" data-sticker="👑">👑</div>
+            <div class="sticker-item" data-sticker="🎀">🎀</div>
+            <div class="sticker-item" data-sticker="🕶️">🕶️</div>
+            <div class="sticker-item" data-sticker="🎩">🎩</div>
+            <div class="sticker-item" data-sticker="🌸">🌸</div>
+            <div class="sticker-item" data-sticker="🦋">🦋</div>
+            <div class="sticker-item" data-sticker="🎭">🎭</div>
+            <div class="sticker-item" data-sticker="🎪">🎪</div>
+        </div>
+    </div>
+</div>
+
+<!-- AR Effects Panel -->
+<div class="ar-effects-panel" id="ar-effects-panel">
+    <div class="ar-effects-grid">
+        <div class="ar-effect-item" data-effect="none" title="No Effect">
+            <i class="fas fa-times"></i>
+        </div>
+        <div class="ar-effect-item" data-effect="dog" title="Dog Filter">
+            🐕
+        </div>
+        <div class="ar-effect-item" data-effect="cat" title="Cat Filter">
+            🐱
+        </div>
+        <div class="ar-effect-item" data-effect="rabbit" title="Rabbit Filter">
+            🐰
+        </div>
+        <div class="ar-effect-item" data-effect="panda" title="Panda Filter">
+            🐼
+        </div>
+        <div class="ar-effect-item" data-effect="lion" title="Lion Filter">
+            🦁
+        </div>
+        <div class="ar-effect-item" data-effect="bear" title="Bear Filter">
+            🐻
+        </div>
+        <div class="ar-effect-item" data-effect="koala" title="Koala Filter">
+            🐨
+        </div>
+    </div>
+</div>
+
+<!-- Photo Preview Modal -->
+<div class="photo-preview-modal" id="photo-preview-modal">
+    <div class="photo-preview-content">
+        <img id="photo-preview-image" src="" alt="Photo Preview">
+        <div class="photo-preview-actions">
+            <button class="cancel-btn" id="cancel-photo-btn">
+                <i class="fas fa-times"></i> Cancel
+            </button>
+            <button class="send-btn" id="send-photo-btn">
+                <i class="fas fa-paper-plane"></i> Send
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+// Enhanced Camera Features
+let cameraStream = null;
+let currentCamera = 'user';
+let currentFilter = 'normal';
+let isRecording = false;
+let mediaRecorder = null;
+let recordedChunks = [];
+let capturedImage = null;
+let timerInterval = null;
+let countdownValue = 3;
+
+const cameraPanel = document.getElementById('camera-panel');
+const cameraVideo = document.getElementById('camera-video');
+const cameraCanvas = document.getElementById('camera-canvas');
+const captureBtn = document.getElementById('capture-btn');
+const recordBtn = document.getElementById('record-btn');
+const flipCameraBtn = document.getElementById('flip-camera-btn');
+const galleryInput = document.getElementById('gallery-input');
+const filterScroll = document.getElementById('filter-scroll');
+const photoPreviewModal = document.getElementById('photo-preview-modal');
+const photoPreviewImage = document.getElementById('photo-preview-image');
+
+// Open Camera Panel
+function openCameraPanel() {
+    cameraPanel.classList.add('active');
+    startCamera();
+}
+
+// Close Camera Panel
+function closeCameraPanel() {
+    cameraPanel.classList.remove('active');
+    stopCamera();
+}
+
+// Start Camera
+async function startCamera() {
+    try {
+        const constraints = {
+            video: {
+                facingMode: currentCamera,
+                width: { ideal: 1280 },
+                height: { ideal: 720 }
+            },
+            audio: true
+        };
+        
+        cameraStream = await navigator.mediaDevices.getUserMedia(constraints);
+        cameraVideo.srcObject = cameraStream;
+        
+        // Start filter previews
+        startFilterPreviews();
+    } catch (err) {
+        console.error('Error accessing camera:', err);
+        showToast('Could not access camera', 'error');
+    }
+}
+
+// Stop Camera
+function stopCamera() {
+    if (cameraStream) {
+        cameraStream.getTracks().forEach(track => track.stop());
+        cameraStream = null;
+    }
+}
+
+// Start Filter Previews
+function startFilterPreviews() {
+    const filterVideos = document.querySelectorAll('.filter-thumb video');
+    filterVideos.forEach(video => {
+        if (cameraStream) {
+            const stream = cameraStream.clone();
+            video.srcObject = stream;
+        }
+    });
+}
+
+// Flip Camera
+async function flipCamera() {
+    currentCamera = currentCamera === 'user' ? 'environment' : 'user';
+    stopCamera();
+    await startCamera();
+    applyFilterToCamera(currentFilter);
+}
+
+// Apply Filter
+function applyFilterToCamera(filter) {
+    currentFilter = filter;
+    const filterValue = getFilterCSS(filter);
+    cameraVideo.style.filter = filterValue;
+    cameraCanvas.style.filter = filterValue;
+}
+
+// Get Filter CSS
+function getFilterCSS(filter) {
+    const filters = {
+        'normal': 'none',
+        'vintage': 'sepia(50%) contrast(120%) brightness(90%)',
+        'cool': 'saturate(150%) hue-rotate(180deg)',
+        'warm': 'sepia(30%) saturate(140%)',
+        'dramatic': 'contrast(150%) brightness(90%)',
+        'romantic': 'saturate(120%) brightness(105%)',
+        'fade': 'contrast(90%) saturate(80%)',
+        'noir': 'grayscale(100%) contrast(150%)',
+        'vivid': 'saturate(200%) contrast(110%)',
+        'dream': 'blur(1px) saturate(150%) brightness(110%)',
+        'sunset': 'saturate(130%) hue-rotate(-30deg) contrast(105%)',
+        'neon': 'saturate(200%) hue-rotate(270deg)'
+    };
+    return filters[filter] || 'none';
+}
+
+// Capture Photo
+function capturePhoto() {
+    const context = cameraCanvas.getContext('2d');
+    cameraCanvas.width = cameraVideo.videoWidth;
+    cameraCanvas.height = cameraVideo.videoHeight;
+    
+    // Apply filter
+    context.filter = getFilterCSS(currentFilter);
+    
+    // Flip horizontally for selfie mode
+    context.translate(cameraCanvas.width, 0);
+    context.scale(-1, 1);
+    context.drawImage(cameraVideo, 0, 0);
+    
+    // Reset transform
+    context.setTransform(1, 0, 0, 1, 0, 0);
+    
+    // Add flash effect
+    showFlashEffect();
+    
+    // Get image data
+    capturedImage = cameraCanvas.toDataURL('image/png');
+    photoPreviewImage.src = capturedImage;
+    photoPreviewModal.classList.add('active');
+}
+
+// Flash Effect
+function showFlashEffect() {
+    const flash = document.createElement('div');
+    flash.className = 'flash-effect';
+    document.body.appendChild(flash);
+    setTimeout(() => flash.remove(), 300);
+}
+
+// Timer Capture
+function captureWithTimer() {
+    countdownValue = 3;
+    const timerDisplay = document.getElementById('timer-display');
+    timerDisplay.classList.add('active');
+    
+    timerInterval = setInterval(() => {
+        timerDisplay.textContent = countdownValue;
+        countdownValue--;
+        
+        if (countdownValue < 0) {
+            clearInterval(timerInterval);
+            timerDisplay.classList.remove('active');
+            capturePhoto();
+        }
+    }, 1000);
+}
+
+// Record Video
+function toggleRecording() {
+    if (!isRecording) {
+        startRecording();
+    } else {
+        stopRecording();
+    }
+}
+
+// Start Recording
+function startRecording() {
+    recordedChunks = [];
+    mediaRecorder = new MediaRecorder(cameraStream);
+    
+    mediaRecorder.ondataavailable = (e) => {
+        if (e.data.size > 0) {
+            recordedChunks.push(e.data);
+        }
+    };
+    
+    mediaRecorder.onstop = () => {
+        const blob = new Blob(recordedChunks, { type: 'video/mp4' });
+        const videoURL = URL.createObjectURL(blob);
+        capturedImage = videoURL;
+        photoPreviewImage.src = videoURL;
+        photoPreviewModal.classList.add('active');
+    };
+    
+    mediaRecorder.start();
+    isRecording = true;
+    recordBtn.classList.add('recording');
+    recordBtn.innerHTML = '<i class="fas fa-stop"></i>';
+    showToast('Recording started', 'info');
+}
+
+// Stop Recording
+function stopRecording() {
+    if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+        mediaRecorder.stop();
+    }
+    isRecording = false;
+    recordBtn.classList.remove('recording');
+    recordBtn.innerHTML = '<i class="fas fa-video"></i>';
+    showToast('Recording stopped', 'info');
+}
+
+// Gallery Input
+galleryInput.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            capturedImage = e.target.result;
+            photoPreviewImage.src = capturedImage;
+            photoPreviewModal.classList.add('active');
+        };
+        reader.readAsDataURL(file);
+    }
+});
+
+// Send Photo
+function sendPhoto() {
+    if (capturedImage) {
+        // Convert to blob and send
+        fetch(capturedImage)
+            .then(res => res.blob())
+            .then(blob => {
+                const formData = new FormData();
+                formData.append('image', blob, 'photo.png');
+                formData.append('receiver_id', receiverId);
+                
+                // Upload and send
+                fetch('/upload_image', {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        socket.emit('send_message', {
+                            receiver_id: receiverId,
+                            content: '',
+                            message_type: 'image',
+                            file_path: data.file_path
+                        });
+                        showToast('Photo sent!', 'success');
+                    }
+                })
+                .catch(err => {
+                    console.error('Error uploading photo:', err);
+                    showToast('Failed to send photo', 'error');
+                });
+            });
+    }
+    
+    closePhotoPreview();
+}
+
+// Cancel Photo
+function closePhotoPreview() {
+    photoPreviewModal.classList.remove('active');
+    capturedImage = null;
+    galleryInput.value = '';
+}
+
+// Filter Selection
+filterScroll.addEventListener('click', (e) => {
+    const thumb = e.target.closest('.filter-thumb');
+    if (thumb) {
+        document.querySelectorAll('.filter-thumb').forEach(t => t.classList.remove('active'));
+        thumb.classList.add('active');
+        const filter = thumb.dataset.filter;
+        applyFilterToCamera(filter);
+    }
+});
+
+// Event Listeners
+if (captureBtn) {
+    captureBtn.addEventListener('click', capturePhoto);
+}
+
+if (flipCameraBtn) {
+    flipCameraBtn.addEventListener('click', flipCamera);
+}
+
+if (recordBtn) {
+    recordBtn.addEventListener('click', toggleRecording);
+}
+
+document.getElementById('send-photo-btn')?.addEventListener('click', sendPhoto);
+document.getElementById('cancel-photo-btn')?.addEventListener('click', closePhotoPreview);
+
+// Keyboard shortcuts
+document.addEventListener('keydown', (e) => {
+    if (cameraPanel.classList.contains('active')) {
+        if (e.key === 'c' || e.key === 'C') {
+            capturePhoto();
+        }
+        if (e.key === 'r' || e.key === 'R') {
+            flipCamera();
+        }
+        if (e.key === 'Escape') {
+            closeCameraPanel();
+        }
+    }
+});
+
+// Auto-apply saved filter
+const savedFilter = localStorage.getItem('cameraFilter') || 'normal';
+applyFilterToCamera(savedFilter);
+</script>

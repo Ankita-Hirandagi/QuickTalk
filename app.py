@@ -402,6 +402,12 @@ def delete_message(message_id):
     
     return redirect(request.referrer or url_for('dashboard'))
 
+@app.route('/camera')
+@login_required
+def camera():
+    """Standalone camera page with filters - can be used without chatting"""
+    return render_template('camera.html')
+
 @app.route('/admin')
 @login_required
 def admin():

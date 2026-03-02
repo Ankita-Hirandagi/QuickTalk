@@ -1,0 +1,928 @@
+{% extends "base.html" %}
+
+{% block title %}Camera - QuickTalk{% endblock %}
+
+{% block extra_css %}
+<style>
+    .camera-page {
+        min-height: calc(100vh - 80px);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: #000;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .camera-container {
+        width: 100%;
+        max-width: 500px;
+        position: relative;
+    }
+
+    .camera-viewfinder {
+        width: 100%;
+        aspect-ratio: 3/4;
+        max-height: 70vh;
+        border-radius: 24px;
+        overflow: hidden;
+        position: relative;
+        background: #1a1a1a;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    }
+
+    .camera-viewfinder video,
+    .camera-viewfinder canvas {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transform: scaleX(-1);
+    }
+
+    .camera-header {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        padding: 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        z-index: 10;
+        background: linear-gradient(to bottom, rgba(0,0,0,0.5), transparent);
+    }
+
+    .camera-header-btn {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        border: none;
+        background: rgba(255,255,255,0.2);
+        color: white;
+        font-size: 1.25rem;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s;
+        backdrop-filter: blur(10px);
+    }
+
+    .camera-header-btn:hover {
+        background: rgba(255,255,255,0.3);
+        transform: scale(1.1);
+    }
+
+    .camera-header-title {
+        color: white;
+        font-size: 1rem;
+        font-weight: 600;
+        text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+    }
+
+    .camera-modes {
+        position: absolute;
+        top: 80px;
+        left: 0;
+        right: 0;
+        display: flex;
+        justify-content: center;
+        gap: 1rem;
+        z-index: 10;
+    }
+
+    .camera-mode-btn {
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        border: none;
+        background: rgba(255,255,255,0.2);
+        color: white;
+        font-size: 0.875rem;
+        cursor: pointer;
+        transition: all 0.3s;
+        backdrop-filter: blur(10px);
+    }
+
+    .camera-mode-btn.active {
+        background: white;
+        color: black;
+    }
+
+    .camera-mode-btn:hover:not(.active) {
+        background: rgba(255,255,255,0.3);
+    }
+
+    /* Filters Strip */
+    .filters-strip {
+        position: absolute;
+        bottom: 180px;
+        left: 0;
+        right: 0;
+        padding: 1rem;
+        z-index: 10;
+    }
+
+    .filters-scroll {
+        display: flex;
+        gap: 0.75rem;
+        overflow-x: auto;
+        padding-bottom: 0.5rem;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+
+    .filters-scroll::-webkit-scrollbar {
+        display: none;
+    }
+
+    .filter-item {
+        min-width: 70px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.5rem;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+    .filter-thumbnail {
+        width: 60px;
+        height: 70px;
+        border-radius: 12px;
+        overflow: hidden;
+        border: 3px solid transparent;
+        transition: all 0.3s;
+        position: relative;
+    }
+
+    .filter-item.active .filter-thumbnail {
+        border-color: white;
+        transform: scale(1.1);
+    }
+
+    .filter-thumbnail video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .filter-thumbnail img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .filter-name {
+        color: white;
+        font-size: 0.7rem;
+        text-align: center;
+        text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+    }
+
+    .filter-item.active .filter-name {
+        font-weight: 600;
+    }
+
+    /* Camera Controls */
+    .camera-controls {
+        position: absolute;
+        bottom: 40px;
+        left: 0;
+        right: 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0 2rem;
+        z-index: 10;
+    }
+
+    .camera-control-btn {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        border: none;
+        background: rgba(255,255,255,0.2);
+        color: white;
+        font-size: 1.25rem;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s;
+        backdrop-filter: blur(10px);
+    }
+
+    .camera-control-btn:hover {
+        background: rgba(255,255,255,0.3);
+        transform: scale(1.1);
+    }
+
+    .camera-control-btn.small {
+        width: 40px;
+        height: 40px;
+        font-size: 1rem;
+    }
+
+    .capture-btn-container {
+        position: relative;
+    }
+
+    .capture-btn {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        border: 4px solid white;
+        background: transparent;
+        cursor: pointer;
+        transition: all 0.3s;
+        position: relative;
+    }
+
+    .capture-btn::before {
+        content: '';
+        position: absolute;
+        inset: 6px;
+        border-radius: 50%;
+        background: white;
+        transition: all 0.3s;
+    }
+
+    .capture-btn:hover::before {
+        inset: 4px;
+    }
+
+    .capture-btn:active::before {
+        inset: 8px;
+    }
+
+    .capture-btn.recording::before {
+        background: #ef4444;
+        border-radius: 8px;
+        inset: 20px;
+    }
+
+    /* Flash Effect */
+    .flash-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: white;
+        z-index: 1000;
+        animation: flashAnim 0.3s ease-out forwards;
+        pointer-events: none;
+    }
+
+    @keyframes flashAnim {
+        0% { opacity: 1; }
+        100% { opacity: 0; }
+    }
+
+    /* Photo Preview */
+    .photo-preview-modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.95);
+        z-index: 2000;
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .photo-preview-modal.active {
+        display: flex;
+    }
+
+    .photo-preview-image {
+        max-width: 90%;
+        max-height: 70%;
+        border-radius: 16px;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    }
+
+    .photo-preview-info {
+        color: white;
+        margin-top: 1rem;
+        text-align: center;
+    }
+
+    .photo-preview-info h3 {
+        font-size: 1.25rem;
+    }
+
+    .photo-preview-actions {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+
+    .preview-action-btn {
+        padding: 1rem 2rem;
+        border-radius: 30px;
+        border: none;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s;
+    }
+
+    .preview-action-btn.save {
+        background: linear-gradient(135deg, #10b981, #059669);
+        color: white;
+    }
+
+    .preview-action-btn.share {
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        color: white;
+    }
+
+    .preview-action-btn.retake {
+        background: rgba(255,255,255,0.2);
+        color: white;
+    }
+
+    .preview-action-btn:hover {
+        transform: scale(1.05);
+    }
+
+    /* Timer Display */
+    .timer-overlay {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-size: 6rem;
+        color: white;
+        font-weight: bold;
+        text-shadow: 0 4px 20px rgba(0,0,0,0.5);
+        z-index: 20;
+        display: none;
+    }
+
+    .timer-overlay.active {
+        display: block;
+        animation: timerPop 1s ease-in-out;
+    }
+
+    @keyframes timerPop {
+        0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+        50% { transform: translate(-50%, -50%) scale(1.2); opacity: 1; }
+        100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    }
+
+    /* Zoom Control */
+    .zoom-control {
+        position: absolute;
+        right: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        z-index: 10;
+    }
+
+    .zoom-btn {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        border: none;
+        background: rgba(255,255,255,0.3);
+        color: white;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+    .zoom-btn:hover {
+        background: rgba(255,255,255,0.5);
+    }
+
+    .zoom-level {
+        color: white;
+        font-size: 0.75rem;
+        text-align: center;
+        text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+    }
+
+    /* Gallery Preview */
+    .gallery-thumb {
+        position: relative;
+        width: 40px;
+        height: 40px;
+        border-radius: 8px;
+        overflow: hidden;
+        border: 2px solid rgba(255,255,255,0.3);
+    }
+
+    .gallery-thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    /* Focus Indicator */
+    .focus-indicator {
+        position: absolute;
+        width: 80px;
+        height: 80px;
+        border: 3px solid white;
+        border-radius: 50%;
+        pointer-events: none;
+        animation: focusAnim 0.5s ease-out forwards;
+        z-index: 15;
+        display: none;
+    }
+
+    .focus-indicator.active {
+        display: block;
+    }
+
+    @keyframes focusAnim {
+        0% { transform: scale(1.5); opacity: 0; }
+        100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* Mode Icons */
+    .mode-icon {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* Double Tap to Focus */
+    .camera-viewfinder {
+        touch-action: manipulation;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="camera-page">
+    <div class="camera-container">
+        <div class="camera-viewfinder" id="cameraViewfinder">
+            <video id="cameraVideo" autoplay playsinline muted></video>
+            <canvas id="cameraCanvas" style="display: none;"></canvas>
+            
+            <!-- Camera Header -->
+            <div class="camera-header">
+                <button class="camera-header-btn" id="closeCameraBtn" title="Close">
+                    <i class="fas fa-times"></i>
+                </button>
+                <span class="camera-header-title">Camera</span>
+                <button class="camera-header-btn" id="flashBtn" title="Flash">
+                    <i class="fas fa-bolt"></i>
+                </button>
+            </div>
+
+            <!-- Camera Modes -->
+            <div class="camera-modes">
+                <button class="camera-mode-btn active" data-mode="photo">
+                    <i class="fas fa-camera"></i> Photo
+                </button>
+                <button class="camera-mode-btn" data-mode="video">
+                    <i class="fas fa-video"></i> Video
+                </button>
+                <button class="camera-mode-btn" data-mode="portrait">
+                    <i class="fas fa-user"></i> Portrait
+                </button>
+            </div>
+
+            <!-- Zoom Control -->
+            <div class="zoom-control">
+                <button class="zoom-btn" id="zoomInBtn">
+                    <i class="fas fa-plus"></i>
+                </button>
+                <span class="zoom-level" id="zoomLevel">1x</span>
+                <button class="zoom-btn" id="zoomOutBtn">
+                    <i class="fas fa-minus"></i>
+                </button>
+            </div>
+
+            <!-- Focus Indicator -->
+            <div class="focus-indicator" id="focusIndicator"></div>
+
+            <!-- Timer Overlay -->
+            <div class="timer-overlay" id="timerOverlay">3</div>
+
+            <!-- Filters Strip -->
+            <div class="filters-strip">
+                <div class="filters-scroll" id="filtersScroll">
+                    <!-- Filters will be added via JS -->
+                </div>
+            </div>
+
+            <!-- Camera Controls -->
+            <div class="camera-controls">
+                <div class="camera-control-btn small" id="galleryBtn" title="Gallery">
+                    <div class="gallery-thumb" id="galleryThumb">
+                        <img src="" alt="" id="galleryImage" style="display: none;">
+                        <i class="fas fa-image" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: white;"></i>
+                    </div>
+                    <input type="file" id="galleryInput" accept="image/*" style="display: none;">
+                </div>
+
+                <div class="capture-btn-container">
+                    <button class="capture-btn" id="captureBtn"></button>
+                </div>
+
+                <div class="camera-control-btn small" id="flipCameraBtn" title="Flip Camera">
+                    <i class="fas fa-sync-alt"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Photo Preview Modal -->
+<div class="photo-preview-modal" id="photoPreviewModal">
+    <img class="photo-preview-image" id="previewImage" src="" alt="Preview">
+    <div class="photo-preview-info">
+        <h3 id="filterNameDisplay">Normal</h3>
+    </div>
+    <div class="photo-preview-actions">
+        <button class="preview-action-btn retake" id="retakeBtn">
+            <i class="fas fa-redo"></i> Retake
+        </button>
+        <button class="preview-action-btn save" id="saveBtn">
+            <i class="fas fa-download"></i> Save to Phone
+        </button>
+        <button class="preview-action-btn share" id="shareBtn">
+            <i class="fas fa-share-alt"></i> Share
+        </button>
+    </div>
+</div>
+
+<script>
+    // Camera Variables
+    let cameraStream = null;
+    let currentCamera = 'user'; // 'user' or 'environment'
+    let currentFilter = 'normal';
+    let currentZoom = 1;
+    let currentMode = 'photo';
+    let isRecording = false;
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    let flashMode = 'off';
+    let capturedPhoto = null;
+    let timerValue = 0;
+    let timerInterval = null;
+
+    // Elements
+    const cameraVideo = document.getElementById('cameraVideo');
+    const cameraCanvas = document.getElementById('cameraCanvas');
+    const captureBtn = document.getElementById('captureBtn');
+    const flipCameraBtn = document.getElementById('flipCameraBtn');
+    const flashBtn = document.getElementById('flashBtn');
+    const zoomInBtn = document.getElementById('zoomInBtn');
+    const zoomOutBtn = document.getElementById('zoomOutBtn');
+    const zoomLevel = document.getElementById('zoomLevel');
+    const filtersScroll = document.getElementById('filtersScroll');
+    const photoPreviewModal = document.getElementById('photoPreviewModal');
+    const previewImage = document.getElementById('previewImage');
+    const filterNameDisplay = document.getElementById('filterNameDisplay');
+    const timerOverlay = document.getElementById('timerOverlay');
+    const focusIndicator = document.getElementById('focusIndicator');
+    const galleryInput = document.getElementById('galleryInput');
+    const galleryImage = document.getElementById('galleryImage');
+    const closeCameraBtn = document.getElementById('closeCameraBtn');
+
+    // Filter configurations
+    const filters = [
+        { name: 'Normal', css: 'none', preview: 'none' },
+        { name: 'Vintage', css: 'sepia(40%) contrast(110%) brightness(95%)', preview: 'sepia(40%) contrast(110%)' },
+        { name: 'Warm', css: 'sepia(25%) saturate(140%) brightness(105%)', preview: 'sepia(25%) saturate(140%)' },
+        { name: 'Cool', css: 'saturate(120%) hue-rotate(170deg)', preview: 'saturate(120%) hue-rotate(170deg)' },
+        { name: 'Dramatic', css: 'contrast(130%) brightness(90%)', preview: 'contrast(130%)' },
+        { name: 'Noir', css: 'grayscale(100%) contrast(120%)', preview: 'grayscale(100%) contrast(120%)' },
+        { name: 'Fade', css: 'contrast(95%) saturate(85%) brightness(105%)', preview: 'contrast(95%) saturate(85%)' },
+        { name: 'Vivid', css: 'saturate(180%) contrast(105%)', preview: 'saturate(180%)' },
+        { name: 'Dream', css: 'blur(0.5px) saturate(130%) brightness(108%)', preview: 'blur(0.5px) saturate(130%)' },
+        { name: 'Sunset', css: 'saturate(125%) hue-rotate(-25deg) contrast(105%)', preview: 'saturate(125%) hue-rotate(-25deg)' },
+        { name: 'Neon', css: 'saturate(180%) hue-rotate(260deg)', preview: 'saturate(180%) hue-rotate(260deg)' },
+        { name: 'Muted', css: 'saturate(70%) brightness(105%)', preview: 'saturate(70%)' },
+        { name: 'Teal', css: 'saturate(120%) hue-rotate(150deg) contrast(105%)', preview: 'saturate(120%) hue-rotate(150deg)' },
+        { name: 'Coral', css: 'saturate(140%) hue-rotate(-10deg)', preview: 'saturate(140%) hue-rotate(-10deg)' },
+        { name: 'Moody', css: 'contrast(115%) brightness(95%) saturate(90%)', preview: 'contrast(115%) saturate(90%)' },
+        { name: 'Golden', css: 'sepia(35%) saturate(150%) brightness(110%)', preview: 'sepia(35%) saturate(150%)' },
+        { name: 'Retro', css: 'sepia(50%) contrast(120%) brightness(100%) saturate(80%)', preview: 'sepia(50%) contrast(120%)' },
+        { name: 'B&W', css: 'grayscale(100%) brightness(105%) contrast(110%)', preview: 'grayscale(100%) contrast(110%)' },
+        { name: 'Cinema', css: 'contrast(120%) saturate(110%) brightness(95%)', preview: 'contrast(120%) saturate(110%)' },
+        { name: 'Fade B&W', css: 'grayscale(100%) contrast(90%) brightness(110%)', preview: 'grayscale(100%) contrast(90%)' }
+    ];
+
+    // Initialize Camera
+    async function initCamera() {
+        try {
+            const constraints = {
+                video: {
+                    facingMode: currentCamera,
+                    width: { ideal: 1920 },
+                    height: { ideal: 1080 }
+                },
+                audio: currentMode === 'video'
+            };
+
+            cameraStream = await navigator.mediaDevices.getUserMedia(constraints);
+            cameraVideo.srcObject = cameraStream;
+            
+            // Apply current filter
+            applyFilter(currentFilter);
+            
+            // Create filter thumbnails
+            createFilterThumbnails();
+        } catch (err) {
+            console.error('Camera error:', err);
+            showToast('Could not access camera', 'error');
+        }
+    }
+
+    // Create Filter Thumbnails
+    function createFilterThumbnails() {
+        filtersScroll.innerHTML = '';
+        
+        filters.forEach((filter, index) => {
+            const filterItem = document.createElement('div');
+            filterItem.className = 'filter-item' + (filter.name === 'Normal' ? ' active' : '');
+            filterItem.dataset.filter = filter.name;
+            
+            const thumbnail = document.createElement('div');
+            thumbnail.className = 'filter-thumbnail';
+            thumbnail.style.filter = filter.preview;
+            
+            // Create gradient preview
+            const gradient = document.createElement('div');
+            gradient.style.cssText = 'width:100%;height:100%;background:linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);';
+            thumbnail.appendChild(gradient);
+            
+            const name = document.createElement('span');
+            name.className = 'filter-name';
+            name.textContent = filter.name;
+            
+            filterItem.appendChild(thumbnail);
+            filterItem.appendChild(name);
+            
+            filterItem.addEventListener('click', () => selectFilter(filter.name));
+            filtersScroll.appendChild(filterItem);
+        });
+    }
+
+    // Select Filter
+    function selectFilter(filterName) {
+        currentFilter = filterName;
+        
+        // Update active state
+        document.querySelectorAll('.filter-item').forEach(item => {
+            item.classList.toggle('active', item.dataset.filter === filterName);
+        });
+        
+        // Apply filter
+        applyFilter(filterName);
+    }
+
+    // Apply Filter
+    function applyFilter(filterName) {
+        const filter = filters.find(f => f.name === filterName);
+        if (filter) {
+            cameraVideo.style.filter = filter.css;
+        }
+    }
+
+    // Flip Camera
+    async function flipCamera() {
+        currentCamera = currentCamera === 'user' ? 'environment' : 'user';
+        
+        // Stop current stream
+        if (cameraStream) {
+            cameraStream.getTracks().forEach(track => track.stop());
+        }
+        
+        await initCamera();
+    }
+
+    // Toggle Flash
+    function toggleFlash() {
+        const flashModes = ['off', 'on', 'auto'];
+        const currentIndex = flashModes.indexOf(flashMode);
+        flashMode = flashModes[(currentIndex + 1) % flashModes.length];
+        
+        flashBtn.innerHTML = flashMode === 'off' ? '<i class="fas fa-bolt">' : 
+                           flashMode === 'on' ? '<i class="fas fa-bolt">' : '<i class="fas fa-bolt">';
+        
+        if (flashMode === 'on') {
+            flashBtn.style.background = '#f59e0b';
+        } else if (flashMode === 'auto') {
+            flashBtn.style.background = '#6366f1';
+        } else {
+            flashBtn.style.background = 'rgba(255,255,255,0.2)';
+        }
+    }
+
+    // Zoom Control
+    function setZoom(level) {
+        currentZoom = Math.max(1, Math.min(5, level));
+        zoomLevel.textContent = currentZoom + 'x';
+        
+        if (cameraStream) {
+            const videoTrack = cameraStream.getVideoTracks()[0];
+            const constraints = videoTrack.getConstraints();
+            
+            try {
+                videoTrack.applyConstraints({
+                    advanced: [{ zoom: currentZoom }]
+                });
+            } catch (err) {
+                console.log('Zoom not supported');
+            }
+        }
+    }
+
+    // Capture Photo
+    function capturePhoto() {
+        // Flash effect
+        showFlash();
+        
+        // Set canvas dimensions
+        cameraCanvas.width = cameraVideo.videoWidth;
+        cameraCanvas.height = cameraVideo.videoHeight;
+        
+        const ctx = cameraCanvas.getContext('2d');
+        
+        // Apply filter
+        ctx.filter = filters.find(f => f.name === currentFilter)?.css || 'none';
+        
+        // Flip horizontally (mirror effect)
+        ctx.translate(cameraCanvas.width, 0);
+        ctx.scale(-1, 1);
+        
+        // Draw video frame
+        ctx.drawImage(cameraVideo, 0, 0);
+        
+        // Reset transform
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        
+        // Get image data
+        capturedPhoto = cameraCanvas.toDataURL('image/png', 1.0);
+        
+        // Show preview
+        previewImage.src = capturedPhoto;
+        filterNameDisplay.textContent = currentFilter;
+        photoPreviewModal.classList.add('active');
+    }
+
+    // Flash Effect
+    function showFlash() {
+        const flash = document.createElement('div');
+        flash.className = 'flash-overlay';
+        document.body.appendChild(flash);
+        setTimeout(() => flash.remove(), 300);
+    }
+
+    // Timer Capture
+    function captureWithTimer() {
+        timerValue = 3;
+        timerOverlay.textContent = timerValue;
+        timerOverlay.classList.add('active');
+        
+        timerInterval = setInterval(() => {
+            timerValue--;
+            timerOverlay.textContent = timerValue;
+            
+            if (timerValue <= 0) {
+                clearInterval(timerInterval);
+                timerOverlay.classList.remove('active');
+                capturePhoto();
+            }
+        }, 1000);
+    }
+
+    // Save Photo
+    function savePhoto() {
+        if (!capturedPhoto) return;
+        
+        const link = document.createElement('a');
+        link.download = 'QuickTalk_Photo_' + Date.now() + '.png';
+        link.href = capturedPhoto;
+        link.click();
+        
+        showToast('Photo saved to phone!', 'success');
+    }
+
+    // Share Photo
+    async function sharePhoto() {
+        if (!capturedPhoto) return;
+        
+        try {
+            const response = await fetch(capturedPhoto);
+            const blob = await response.blob();
+            const file = new File([blob], 'photo.png', { type: 'image/png' });
+            
+            if (navigator.share) {
+                await navigator.share({
+                    files: [file],
+                    title: 'QuickTalk Photo'
+                });
+            } else {
+                // Fallback to save
+                savePhoto();
+            }
+        } catch (err) {
+            console.error('Share error:', err);
+            savePhoto();
+        }
+    }
+
+    // Retake Photo
+    function retakePhoto() {
+        photoPreviewModal.classList.remove('active');
+        capturedPhoto = null;
+    }
+
+    // Focus on Tap
+    cameraVideo.addEventListener('click', function(e) {
+        const rect = this.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        
+        // Show focus indicator
+        focusIndicator.style.left = (e.clientX - rect.left - 40) + 'px';
+        focusIndicator.style.top = (e.clientY - rect.top - 40) + 'px';
+        focusIndicator.classList.add('active');
+        
+        setTimeout(() => focusIndicator.classList.remove('active'), 500);
+    });
+
+    // Gallery Input
+    galleryInput.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                capturedPhoto = e.target.result;
+                previewImage.src = capturedPhoto;
+                filterNameDisplay.textContent = 'From Gallery';
+                photoPreviewModal.classList.add('active');
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+
+    galleryBtn.addEventListener('click', () => galleryInput.click());
+
+    // Close Camera
+    closeCameraBtn.addEventListener('click', () => {
+        if (cameraStream) {
+            cameraStream.getTracks().forEach(track => track.stop());
+        }
+        window.location.href = '/dashboard';
+    });
+
+    // Event Listeners
+    captureBtn.addEventListener('click', capturePhoto);
+    flipCameraBtn.addEventListener('click', flipCamera);
+    flashBtn.addEventListener('click', toggleFlash);
+    zoomInBtn.addEventListener('click', () => setZoom(currentZoom + 0.5));
+    zoomOutBtn.addEventListener('click', () => setZoom(currentZoom - 0.5));
+    saveBtn.addEventListener('click', savePhoto);
+    shareBtn.addEventListener('click', sharePhoto);
+    retakeBtn.addEventListener('click', retakePhoto);
+
+    // Mode Switching
+    document.querySelectorAll('.camera-mode-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.camera-mode-btn').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            currentMode = this.dataset.mode;
+        });
+    });
+
+    // Keyboard Shortcuts
+    document.addEventListener('keydown', (e) => {
+        if (photoPreviewModal.classList.contains('active')) {
+            if (e.key === 'Escape') retakePhoto();
+            if (e.key === 's' || e.key === 'S') savePhoto();
+            return;
+        }
+        
+        if (e.key === 'c' || e.key === 'C') capturePhoto();
+        if (e.key === 'f' || e.key === 'F') flipCamera();
+        if (e.key === '+' || e.key === '=') setZoom(currentZoom + 0.5);
+        if (e.key === '-') setZoom(currentZoom - 0.5);
+        if (e.key === 'Escape') closeCameraBtn.click();
+    });
+
+    // Initialize
+    initCamera();
+</script>
+{% endblock %}
